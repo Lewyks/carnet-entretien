@@ -1,0 +1,60 @@
+// Formulaire d'ajout / modification d'un véhicule.
+import { getVehicle, saveVehicle, deleteVehicle } from '../data/vehicles.js';
+import { html, setHeader, formValues, showErrors, confirmAction, toast } from '../ui.js';
+import { navigate } from '../router.js';
+
+export async function vehicleForm(container, { id }) {
+  const vehicleId = id ? Number(id) : null;
+  const vehicle = vehicleId ? await getVehicle(vehicleId) : { owner: '', model: '', plate: '' };
+  if (!vehicle) return navigate('/', { replace: true });
+
+  const backUrl = vehicleId ? `#/vehicule/${vehicleId}` : '#/';
+  setHeader({ title: vehicleId ? 'Modifier le véhicule' : 'Nouveau véhicule', back: backUrl });
+
+  container.innerHTML = html`
+    <form class="form" novalidate>
+      <div class="field">
+        <label for="owner">Nom du propriétaire</label>
+        <input id="owner" name="owner" value="${vehicle.owner}" autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="field">
+        <label for="model">Modèle du véhicule</label>
+        <input id="model" name="model" value="${vehicle.model}" autocomplete="off" placeholder="ex. Peugeot 208">
+      </div>
+      <div class="field">
+        <label for="plate">Plaque d'immatriculation</label>
+        <input id="plate" name="plate" value="${vehicle.plate}" autocomplete="off"
+          autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ex. AB-123-CD">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
+      <a class="btn btn-secondary btn-block" href="${backUrl}">Annuler</a>
+      ${vehicleId ? html`<button type="button" class="btn btn-link" id="delete">Supprimer ce véhicule</button>` : ''}
+    </form>
+  `;
+
+  const form = container.querySelector('form');
+  if (!vehicleId) form.elements.owner.focus();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const values = formValues(form);
+    const errors = {};
+    if (!values.owner.trim()) errors.owner = 'Indiquez le nom du propriétaire.';
+    if (!values.model.trim()) errors.model = 'Indiquez le modèle.';
+    if (!values.plate.trim()) errors.plate = 'Indiquez la plaque.';
+    if (!showErrors(form, errors)) return;
+
+    const savedId = await saveVehicle({ id: vehicleId, ...values });
+    toast(vehicleId ? 'Véhicule modifié' : 'Véhicule ajouté');
+    navigate(`/vehicule/${savedId}`, { replace: true });
+  });
+
+  container.querySelector('#delete')?.addEventListener('click', async () => {
+    const ok = await confirmAction(
+      `Supprimer le véhicule ${vehicle.plate} (${vehicle.owner}) et tout son historique d'entretiens ? Cette action est définitive.`);
+    if (!ok) return;
+    await deleteVehicle(vehicleId);
+    toast('Véhicule supprimé');
+    navigate('/', { replace: true });
+  });
+}

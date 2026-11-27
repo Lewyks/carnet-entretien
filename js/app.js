@@ -1,0 +1,26 @@
+// Point d'entrée : déclare les pages et démarre l'application.
+import { addRoute, startRouter } from './router.js';
+import { requestPersistentStorage } from './data/db.js';
+import { vehicleList } from './views/vehicleList.js';
+import { vehicleDetail } from './views/vehicleDetail.js';
+import { vehicleForm } from './views/vehicleForm.js';
+import { maintenanceForm } from './views/maintenanceForm.js';
+
+// Pour ajouter une page : créer un fichier dans js/views/ et le déclarer ici.
+// L'ordre compte : les routes fixes (« nouveau ») avant les routes à paramètre.
+addRoute('/', vehicleList);
+addRoute('/vehicule/nouveau', vehicleForm);
+addRoute('/vehicule/:id', vehicleDetail);
+addRoute('/vehicule/:id/modifier', vehicleForm);
+addRoute('/vehicule/:id/entretien/nouveau', maintenanceForm);
+addRoute('/vehicule/:id/entretien/:mid/modifier', maintenanceForm);
+
+startRouter();
+requestPersistentStorage();
+
+// Service worker : permet le fonctionnement hors ligne.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker :', err));
+  });
+}

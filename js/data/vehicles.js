@@ -1,0 +1,67 @@
+// Opérations sur les véhicules.
+import { STORES, tx, getAll, get, put } from './db.js';
+
+/**
+ * @typedef {Object} Vehicle
+ * @property {number} [id]
+ * @property {string} owner   Nom du propriétaire
+ * @property {string} model   Modèle du véhicule
+ * @property {string} plate   Plaque d'immatriculation
+ * @property {number} createdAt
+ * @property {number} updatedAt
+ */
+
+export function normalizePlate(plate) {
+  return plate.toUpperCase().replace(/\s+/g, ' ').trim();
+}
+
+export async function listVehicles() {
+  const all = await getAll(STORES.vehicles);
+  return all.sort((a, b) =>
+    a.owner.localeCompare(b.owner, 'fr', { sensitivity: 'base' }) ||
+    a.model.localeCompare(b.model, 'fr', { sensitivity: 'base' }));
+}
+
+export function getVehicle(id) {
+  return get(STORES.vehicles, id);
+}
+
+/** Crée ou met à jour un véhicule. Retourne son id. */
+export async function saveVehicle({ id, owner, model, plate }) {
+  const now = Date.now();
+  const existing = id ? await getVehicle(id) : null;
+  const vehicle = {
+    ...(existing || { createdAt: now }),
+    owner: owner.trim(),
+    model: model.trim(),
+    plate: normalizePlate(plate),
+    updatedAt: now,
+  };
+  if (id) vehicle.id = id;
+  return put(STORES.vehicles, vehicle);
+}
+
+/** Supprime un véhicule ET tous ses entretiens, en une seule transaction. */
+export function deleteVehicle(id) {
+  return tx([STORES.vehicles, STORES.maintenances], 'readwrite', async (s, p) => {
+    const keys = await p(s[STORES.maintenances].index('vehicleId').getAllKeys(id));
+    keys.forEach((k) => s[STORES.maintenances].delete(k));
+    s[STORES.vehicles].delete(id);
+  });
+}
+
+// Recherche insensible à la casse, aux accents et aux espaces/tirets de la plaque.
+function fold(str) {
+  return (str || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+const compact = (str) => fold(str).replace(/[\s-]/g, '');
+
+export function filterVehicles(vehicles, query) {
+  const q = fold(query).trim();
+  if (!q) return vehicles;
+  const qc = compact(query);
+  return vehicles.filter((v) =>
+    fold(v.owner).includes(q) ||
+    fold(v.model).includes(q) ||
+    (qc && compact(v.plate).includes(qc)));
+}
