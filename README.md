@@ -15,6 +15,12 @@ Web app (PWA) de suivi des entretiens de véhicules, pensée pour iPhone.
 
 > Les données sont liées à l'app installée. Supprimer l'icône de l'écran d'accueil efface les données.
 
+## Sauvegarde des données
+
+Les données ne sont pas visibles dans l'app Fichiers : elles sont dans la mémoire interne de l'app.
+Pour en garder une copie : roue dentée ⚙️ > **Exporter une sauvegarde**, puis « Enregistrer dans Fichiers »
+(iCloud Drive conseillé). Pour les remettre (nouvel iPhone…) : ⚙️ > **Importer une sauvegarde**.
+
 ## Structure du code
 
 ```
@@ -52,5 +58,4 @@ puis ouvrir http://localhost:8765.
 ## Pistes pour la suite
 
 - Photos / PDF des factures (stockage en `Blob` dans un nouveau magasin IndexedDB)
-- Export / import d'une sauvegarde (fichier JSON vers iCloud Drive via la feuille de partage)
 - Synchronisation en ligne privée

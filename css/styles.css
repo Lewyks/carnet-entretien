@@ -57,19 +57,19 @@ body {
   padding: 6px 0;
 }
 .topbar-back[hidden] { visibility: hidden; display: block; }
+.topbar-actions { justify-self: end; display: flex; gap: 2px; margin-right: -6px; }
 .topbar-action {
-  justify-self: end;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 40px;
-  margin: -4px -6px -4px 0;
+  margin: -4px 0;
   color: #fff;
   border-radius: 10px;
 }
 .topbar-action:active { background: rgba(255, 255, 255, .15); }
-.topbar-action[hidden] { visibility: hidden; display: flex; }
+.topbar-action[hidden] { display: none; }
 
 /* ---------- Contenu ---------- */
 .content {
@@ -228,6 +228,10 @@ a.card:active { background: #e8edf3; }
 .owner-unpaid .owner-due-amount { color: var(--danger); }
 .owner-unpaid-items { padding: 12px; border-top: 1px solid var(--border); background: var(--bg); }
 .owner-unpaid-items .card { box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+/* ---------- Paramètres ---------- */
+.settings-text { margin: 0 0 10px; font-size: 16px; }
+.card .btn-block { margin-top: 12px; }
 
 /* ---------- Boutons ---------- */
 .btn {

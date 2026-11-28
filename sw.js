@@ -4,7 +4,7 @@
 // sinon les téléphones garderont l'ancienne version en cache.
 // (Les données IndexedDB ne sont pas concernées : elles ne sont jamais effacées par ce fichier.)
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `carnet-entretien-${VERSION}`;
 
 const ASSETS = [
@@ -15,9 +15,12 @@ const ASSETS = [
   './js/app.js',
   './js/router.js',
   './js/ui.js',
+  './js/share.js',
+  './js/backupReminder.js',
   './js/data/db.js',
   './js/data/vehicles.js',
   './js/data/plates.js',
+  './js/data/backup.js',
   './js/pdf/pdfWriter.js',
   './js/pdf/invoice.js',
   './js/data/maintenances.js',
@@ -26,6 +29,7 @@ const ASSETS = [
   './js/views/ownerList.js',
   './js/views/summary.js',
   './js/views/unpaid.js',
+  './js/views/settings.js',
   './js/views/vehicleDetail.js',
   './js/views/vehicleForm.js',
   './js/views/maintenanceForm.js',

@@ -76,8 +76,9 @@ export const paidToggle = (m) => html`
 export const paidBadge = (paid) => html`<span class="badge ${paid ? 'badge-paid' : 'badge-unpaid'}">${paid ? 'Payé' : 'Non payé'}</span>`;
 
 // ---------- En-tête ----------
-export function setHeader({ title, back, garage = true }) {
+export function setHeader({ title, back, garage = true, settings = true }) {
   document.getElementById('garage').hidden = !garage;
+  document.getElementById('settings').hidden = !settings;
   document.getElementById('title').textContent = title;
   document.title = title === 'Véhicules' ? "Carnet d'entretien" : `${title} – Carnet d'entretien`;
   const backEl = document.getElementById('back');
@@ -91,12 +92,27 @@ export function setHeader({ title, back, garage = true }) {
 
 // ---------- Confirmation ----------
 /** Affiche une boîte de confirmation. Résout true si l'utilisateur confirme. */
-export function confirmAction(message, okLabel = 'Supprimer') {
+export function confirmAction(message, okLabel = 'Supprimer', {
+  alert = false, primary = alert, cancelLabel = 'Annuler', onConfirm = null,
+} = {}) {
   const dialog = document.getElementById('confirm-dialog');
   document.getElementById('confirm-message').textContent = message;
-  document.getElementById('confirm-ok').textContent = okLabel;
+  const okBtn = document.getElementById('confirm-ok');
+  const cancelBtn = dialog.querySelector('button[value="cancel"]');
+  okBtn.textContent = okLabel;
+  okBtn.className = `btn ${primary ? 'btn-primary' : 'btn-danger'}`;
+  cancelBtn.textContent = cancelLabel;
+  cancelBtn.hidden = alert;
+  // Appelé directement dans le toucher (nécessaire pour ouvrir la feuille de partage iPhone).
+  okBtn.onclick = onConfirm ? () => onConfirm() : null;
+  if (alert && typeof dialog.showModal !== 'function') {
+    window.alert(message);
+    return Promise.resolve(true);
+  }
   if (typeof dialog.showModal !== 'function') {
-    return Promise.resolve(window.confirm(message)); // très vieux navigateurs
+    const ok = window.confirm(message); // très vieux navigateurs
+    if (ok && onConfirm) onConfirm();
+    return Promise.resolve(ok);
   }
   return new Promise((resolve) => {
     dialog.returnValue = '';
@@ -104,6 +120,9 @@ export function confirmAction(message, okLabel = 'Supprimer') {
     dialog.showModal();
   });
 }
+
+/** Affiche un simple message avec un bouton OK. */
+export const alertMessage = (message) => confirmAction(message, 'OK', { alert: true });
 
 // ---------- Notification ----------
 let toastTimer;

@@ -1,6 +1,7 @@
 // Facture PDF d'un entretien : mise en page + partage / téléchargement.
 import { PdfPage, A4, wrapText } from './pdfWriter.js';
 import { formatAmount, formatDate, formatMileage, todayISO } from '../ui.js';
+import { shareFile } from '../share.js';
 
 const BLUE = [31, 78, 121];
 const GREY = [95, 107, 122];
@@ -65,26 +66,5 @@ export function buildInvoice(vehicle, m) {
   return new File([page.toBlob({ title: `Facture ${number}` })], filename, { type: 'application/pdf' });
 }
 
-/**
- * Propose la facture à l'utilisateur :
- * - sur iPhone : feuille de partage (Enregistrer dans Fichiers, Mail, Messages, AirDrop, Imprimer…)
- * - sinon : téléchargement du fichier.
- */
-export async function shareInvoice(file) {
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: file.name });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return; // l'utilisateur a fermé la feuille de partage
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
+/** Propose la facture à l'utilisateur (partage iPhone ou téléchargement). */
+export const shareInvoice = (file) => shareFile(file);
