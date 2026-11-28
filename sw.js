@@ -4,7 +4,7 @@
 // sinon les téléphones garderont l'ancienne version en cache.
 // (Les données IndexedDB ne sont pas concernées : elles ne sont jamais effacées par ce fichier.)
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `carnet-entretien-${VERSION}`;
 
 const ASSETS = [

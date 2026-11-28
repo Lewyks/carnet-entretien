@@ -224,6 +224,10 @@ a.card:active { background: #e8edf3; }
 .owner-group .section-title span.owner-due { color: var(--danger); font-weight: 700; font-size: 17px; }
 .unpaid-item { padding: 0; }
 .unpaid-item .maintenance-link { padding-bottom: 6px; }
+.owner-unpaid summary .card-sub { padding-left: 16px; }
+.owner-unpaid .owner-due-amount { color: var(--danger); }
+.owner-unpaid-items { padding: 12px; border-top: 1px solid var(--border); background: var(--bg); }
+.owner-unpaid-items .card { box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
 /* ---------- Boutons ---------- */
 .btn {
