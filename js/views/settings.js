@@ -1,9 +1,9 @@
 // Paramètres : sauvegarde (export) et restauration (import) des données.
 import {
-  exportBackup, readBackup, restoreBackup, getCounts, markExported, lastExportDate,
+  exportBackup, readBackup, restoreBackup, getCounts, markExported, lastExportDate, compareWithCurrent,
 } from '../data/backup.js';
 import { shareFile } from '../share.js';
-import { html, setHeader, confirmAction, alertMessage, toast } from '../ui.js';
+import { html, setHeader, confirmAction, alertMessage, askSavedConfirmation, toast } from '../ui.js';
 import { homeUrl } from './shared.js';
 
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
@@ -30,6 +30,10 @@ export async function settings(container) {
           ${last ? `Dernière sauvegarde : ${dateTimeFmt.format(new Date(last))}` : 'Aucune sauvegarde effectuée pour le moment.'}
         </p>
         <button type="button" class="btn btn-primary btn-block" id="export">Exporter une sauvegarde</button>
+        <button type="button" class="btn btn-secondary btn-block" id="verify">Vérifier une sauvegarde</button>
+        <input type="file" id="verify-file" accept=".json,application/json" hidden>
+        <p class="card-sub settings-hint">« Vérifier » : choisissez le fichier dans l'app Fichiers pour contrôler
+          qu'il existe bien et qu'il contient toutes vos données actuelles.</p>
       </section>
 
       <h2 class="section-title"><span>Restauration</span></h2>
@@ -45,10 +49,43 @@ export async function settings(container) {
 
     container.querySelector('#export').addEventListener('click', async () => {
       const shared = await shareFile(backupFile);
-      if (shared) {
+      // iOS ne dit pas si le fichier a vraiment été enregistré : on le demande.
+      if (shared && await askSavedConfirmation()) {
         markExported();
         toast('Sauvegarde exportée');
         render();
+      } else {
+        toast('Sauvegarde non enregistrée');
+      }
+    });
+
+    const verifyInput = container.querySelector('#verify-file');
+    container.querySelector('#verify').addEventListener('click', () => verifyInput.click());
+    verifyInput.addEventListener('change', async () => {
+      const file = verifyInput.files[0];
+      verifyInput.value = '';
+      if (!file) return;
+      let backup;
+      try {
+        backup = await readBackup(file);
+      } catch (err) {
+        await alertMessage(`❌ ${err.message}`);
+        return;
+      }
+      const when = backup.exportedAt ? dateTimeFmt.format(new Date(backup.exportedAt)) : 'date inconnue';
+      const content = `${plural(backup.vehicles.length, 'véhicule')}, ${plural(backup.maintenances.length, 'entretien')}`;
+      const diff = await compareWithCurrent(backup);
+      if (diff.upToDate) {
+        if (backup.exportedAt) markExported(backup.exportedAt);
+        await alertMessage(`✅ Sauvegarde valide et à jour (${when}, ${content}). Elle contient toutes vos données actuelles.`);
+        render();
+      } else {
+        const changes = [
+          diff.missing && `${diff.missing} ajout${diff.missing > 1 ? 's' : ''}`,
+          diff.changed && `${diff.changed} modification${diff.changed > 1 ? 's' : ''}`,
+          diff.extra && `${diff.extra} suppression${diff.extra > 1 ? 's' : ''}`,
+        ].filter(Boolean).join(', ');
+        await alertMessage(`⚠️ Sauvegarde valide (${when}, ${content}), mais elle n'est plus à jour : ${changes} depuis. Exportez une nouvelle sauvegarde.`);
       }
     });
 

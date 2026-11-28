@@ -121,6 +121,13 @@ export function confirmAction(message, okLabel = 'Supprimer', {
   });
 }
 
+/** Demande si le fichier a bien été enregistré (le navigateur ne peut pas le vérifier seul). */
+export const askSavedConfirmation = () => confirmAction(
+  "Le fichier de sauvegarde a-t-il bien été enregistré (dans Fichiers ou iCloud Drive) ?",
+  'Oui, enregistré',
+  { primary: true, cancelLabel: 'Non' },
+);
+
 /** Affiche un simple message avec un bouton OK. */
 export const alertMessage = (message) => confirmAction(message, 'OK', { alert: true });
 

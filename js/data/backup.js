@@ -29,7 +29,7 @@ export async function exportBackup() {
   });
 }
 
-export const markExported = () => localStorage.setItem(LAST_EXPORT_KEY, new Date().toISOString());
+export const markExported = (date = new Date()) => localStorage.setItem(LAST_EXPORT_KEY, new Date(date).toISOString());
 export const lastExportDate = () => localStorage.getItem(LAST_EXPORT_KEY);
 
 const isText = (v) => typeof v === 'string';
@@ -67,6 +67,33 @@ export async function readBackup(file) {
     }
   }
   return { vehicles: data.vehicles, maintenances: data.maintenances, exportedAt: data.exportedAt };
+}
+
+/**
+ * Compare une sauvegarde aux données actuelles de l'app.
+ * @returns {{ upToDate: boolean, missing: number, changed: number, extra: number }}
+ *   missing = éléments présents dans l'app mais absents de la sauvegarde
+ *   changed = éléments modifiés depuis la sauvegarde
+ *   extra   = éléments de la sauvegarde supprimés depuis dans l'app
+ */
+export async function compareWithCurrent(backup) {
+  const [vehicles, maintenances] = await Promise.all([getAll(STORES.vehicles), getAll(STORES.maintenances)]);
+  let missing = 0;
+  let changed = 0;
+  let extra = 0;
+  const check = (current, saved, kind) => {
+    const savedById = new Map(saved.map((x) => [x.id, x]));
+    for (const item of current) {
+      const s = savedById.get(item.id);
+      if (!s) missing++;
+      else if (JSON.stringify({ ...s, kind }) !== JSON.stringify({ ...item, kind })) changed++;
+      savedById.delete(item.id);
+    }
+    extra += savedById.size;
+  };
+  check(vehicles, backup.vehicles, 'v');
+  check(maintenances, backup.maintenances, 'm');
+  return { upToDate: !missing && !changed && !extra, missing, changed, extra };
 }
 
 /** Remplace TOUTES les données actuelles par celles de la sauvegarde (en une seule opération). */

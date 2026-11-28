@@ -232,6 +232,7 @@ a.card:active { background: #e8edf3; }
 /* ---------- Paramètres ---------- */
 .settings-text { margin: 0 0 10px; font-size: 16px; }
 .card .btn-block { margin-top: 12px; }
+.settings-hint { font-size: 14px; margin-top: 10px; }
 
 /* ---------- Boutons ---------- */
 .btn {

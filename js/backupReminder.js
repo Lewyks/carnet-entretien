@@ -4,7 +4,7 @@
 //  une sauvegarde 100 % automatique n'est pas possible sur iPhone.)
 import { exportBackup, getCounts, markExported, lastExportDate } from './data/backup.js';
 import { shareFile } from './share.js';
-import { confirmAction, toast } from './ui.js';
+import { confirmAction, askSavedConfirmation, toast } from './ui.js';
 
 const REMIND_EVERY_DAYS = 7;
 const SNOOZE_DAYS = 1; // « Plus tard » : on redemande le lendemain
@@ -39,7 +39,7 @@ export async function checkBackupReminder() {
     onConfirm: () => { shared = shareFile(file); },
   });
 
-  if (ok && shared && await shared) {
+  if (ok && shared && await shared && await askSavedConfirmation()) {
     markExported();
     localStorage.removeItem(SNOOZE_KEY);
     toast('Sauvegarde exportée');
