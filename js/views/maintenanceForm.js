@@ -1,9 +1,9 @@
 // Formulaire d'ajout / modification d'un entretien.
 import { getVehicle } from '../data/vehicles.js';
-import { getMaintenance, saveMaintenance, deleteMaintenance } from '../data/maintenances.js';
+import { getMaintenance, saveMaintenance, deleteMaintenance, lastMileage } from '../data/maintenances.js';
 import {
   html, setHeader, formValues, showErrors, confirmAction, toast,
-  todayISO, parseAmount, amountToInput, formatDate,
+  todayISO, parseAmount, amountToInput, formatDate, parseMileage, formatMileage,
 } from '../ui.js';
 import { navigate } from '../router.js';
 
@@ -15,11 +15,12 @@ export async function maintenanceForm(container, { id, mid }) {
 
   const item = maintenanceId
     ? await getMaintenance(maintenanceId)
-    : { date: todayISO(), description: '', amountCents: null };
+    : { date: todayISO(), description: '', mileage: null, amountCents: null };
   if (!item || (maintenanceId && item.vehicleId !== vehicleId)) {
     return navigate(`/vehicule/${vehicleId}`, { replace: true });
   }
 
+  const previousMileage = await lastMileage(vehicleId, maintenanceId);
   const backUrl = `#/vehicule/${vehicleId}`;
   setHeader({ title: maintenanceId ? "Modifier l'entretien" : 'Nouvel entretien', back: backUrl });
 
@@ -29,6 +30,12 @@ export async function maintenanceForm(container, { id, mid }) {
       <div class="field">
         <label for="date">Date</label>
         <input id="date" name="date" type="date" value="${item.date}">
+      </div>
+      <div class="field">
+        <label for="mileage">Kilométrage</label>
+        <input id="mileage" name="mileage" inputmode="numeric" autocomplete="off" placeholder="ex. 123 456"
+          value="${item.mileage == null ? '' : item.mileage}">
+        ${previousMileage != null ? html`<span class="hint">Dernier relevé : ${formatMileage(previousMileage)}</span>` : ''}
       </div>
       <div class="field">
         <label for="description">Entretien effectué</label>
@@ -51,14 +58,16 @@ export async function maintenanceForm(container, { id, mid }) {
     e.preventDefault();
     const values = formValues(form);
     const amountCents = parseAmount(values.amount);
+    const mileage = parseMileage(values.mileage);
     const errors = {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)) errors.date = 'Indiquez la date.';
+    if (Number.isNaN(mileage)) errors.mileage = 'Kilométrage invalide (ex. 123 456).';
     if (!values.description.trim()) errors.description = "Décrivez l'entretien effectué.";
     if (amountCents === null) errors.amount = 'Montant invalide (ex. 89,90).';
     if (!showErrors(form, errors)) return;
 
     await saveMaintenance({
-      id: maintenanceId, vehicleId, date: values.date, description: values.description, amountCents,
+      id: maintenanceId, vehicleId, date: values.date, description: values.description, mileage, amountCents,
     });
     toast(maintenanceId ? 'Entretien modifié' : 'Entretien ajouté');
     navigate(`/vehicule/${vehicleId}`, { replace: true });

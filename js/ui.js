@@ -49,6 +49,17 @@ export function parseAmount(input) {
   return Math.round(parseFloat(s) * 100);
 }
 
+const km = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+export const formatMileage = (value) => `${km.format(value)} km`;
+
+/** "123 456" ou "123.456" ou "123456 km" -> 123456. Retourne null si vide, NaN si invalide. */
+export function parseMileage(input) {
+  const s = String(input).replace(/[\s\u00a0\u202f.]/g, '').replace(/km$/i, '');
+  if (s === '') return null;
+  if (!/^\d{1,7}$/.test(s)) return NaN;
+  return Number(s);
+}
+
 /** 4590 -> "45,90" pour pré-remplir un champ. */
 export const amountToInput = (cents) => (cents / 100).toFixed(2).replace('.', ',');
 

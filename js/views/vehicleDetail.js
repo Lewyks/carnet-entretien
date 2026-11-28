@@ -1,7 +1,7 @@
 // Fiche d'un véhicule : infos + historique des entretiens.
 import { getVehicle } from '../data/vehicles.js';
 import { listMaintenances } from '../data/maintenances.js';
-import { html, setHeader, formatAmount, formatDate } from '../ui.js';
+import { html, setHeader, formatAmount, formatDate, formatMileage } from '../ui.js';
 import { navigate } from '../router.js';
 
 export async function vehicleDetail(container, { id }) {
@@ -37,6 +37,7 @@ export async function vehicleDetail(container, { id }) {
             <span class="card-title">${formatDate(m.date)}</span>
             <span class="amount">${formatAmount(m.amountCents)}</span>
           </div>
+          ${m.mileage != null ? html`<div class="card-sub">${formatMileage(m.mileage)}</div>` : ''}
           <div class="desc">${m.description}</div>
         </a></li>`) : html`<li class="empty">Aucun entretien enregistré.</li>`}
     </ul>

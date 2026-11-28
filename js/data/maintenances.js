@@ -7,6 +7,7 @@ import { STORES, tx, get, put, remove } from './db.js';
  * @property {number} vehicleId
  * @property {string} date         Format AAAA-MM-JJ
  * @property {string} description  Entretien effectué (texte libre)
+ * @property {number|null} mileage  Kilométrage au moment de l'entretien (facultatif)
  * @property {number} amountCents  Montant en centimes d'euro (évite les erreurs d'arrondi)
  * @property {number} createdAt
  * @property {number} updatedAt
@@ -24,7 +25,7 @@ export function getMaintenance(id) {
 }
 
 /** Crée ou met à jour un entretien. Retourne son id. */
-export async function saveMaintenance({ id, vehicleId, date, description, amountCents }) {
+export async function saveMaintenance({ id, vehicleId, date, description, mileage = null, amountCents }) {
   const now = Date.now();
   const existing = id ? await getMaintenance(id) : null;
   const item = {
@@ -32,11 +33,19 @@ export async function saveMaintenance({ id, vehicleId, date, description, amount
     vehicleId,
     date,
     description: description.trim(),
+    mileage,
     amountCents,
     updatedAt: now,
   };
   if (id) item.id = id;
   return put(STORES.maintenances, item);
+}
+
+/** Plus grand kilométrage déjà relevé pour ce véhicule (ou null). */
+export async function lastMileage(vehicleId, excludeId = null) {
+  const list = await listMaintenances(vehicleId);
+  const values = list.filter((m) => m.id !== excludeId && m.mileage != null).map((m) => m.mileage);
+  return values.length ? Math.max(...values) : null;
 }
 
 export function deleteMaintenance(id) {
