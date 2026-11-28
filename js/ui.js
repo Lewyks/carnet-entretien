@@ -63,8 +63,21 @@ export function parseMileage(input) {
 /** 4590 -> "45,90" pour pré-remplir un champ. */
 export const amountToInput = (cents) => (cents / 100).toFixed(2).replace('.', ',');
 
+// ---------- Paiement ----------
+/** Sélecteur « Payé ? OUI / NON » d'un entretien. */
+export const paidToggle = (m) => html`
+  <div class="paid-toggle" role="group" aria-label="Payé ?" data-paid-for="${m.id}">
+    <span class="paid-label">Payé ?</span>
+    <button type="button" class="paid-yes ${m.paid ? 'on' : ''}" data-paid="1" aria-pressed="${!!m.paid}">OUI</button>
+    <button type="button" class="paid-no ${m.paid ? '' : 'on'}" data-paid="0" aria-pressed="${!m.paid}">NON</button>
+  </div>`;
+
+/** Étiquette « Payé » (vert) ou « Non payé » (rouge). */
+export const paidBadge = (paid) => html`<span class="badge ${paid ? 'badge-paid' : 'badge-unpaid'}">${paid ? 'Payé' : 'Non payé'}</span>`;
+
 // ---------- En-tête ----------
-export function setHeader({ title, back }) {
+export function setHeader({ title, back, garage = true }) {
+  document.getElementById('garage').hidden = !garage;
   document.getElementById('title').textContent = title;
   document.title = title === 'Véhicules' ? "Carnet d'entretien" : `${title} – Carnet d'entretien`;
   const backEl = document.getElementById('back');

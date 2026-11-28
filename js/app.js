@@ -3,6 +3,7 @@ import { addRoute, startRouter } from './router.js';
 import { requestPersistentStorage } from './data/db.js';
 import { vehicleList } from './views/vehicleList.js';
 import { ownerList } from './views/ownerList.js';
+import { summary } from './views/summary.js';
 import { vehicleDetail } from './views/vehicleDetail.js';
 import { vehicleForm } from './views/vehicleForm.js';
 import { maintenanceForm } from './views/maintenanceForm.js';
@@ -11,6 +12,7 @@ import { maintenanceForm } from './views/maintenanceForm.js';
 // L'ordre compte : les routes fixes (« nouveau ») avant les routes à paramètre.
 addRoute('/', vehicleList);
 addRoute('/proprietaires', ownerList);
+addRoute('/bilan', summary);
 addRoute('/vehicule/nouveau', vehicleForm);
 addRoute('/vehicule/:id', vehicleDetail);
 addRoute('/vehicule/:id/modifier', vehicleForm);

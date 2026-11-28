@@ -1,9 +1,10 @@
 // Fiche d'un véhicule : infos + historique des entretiens.
 import { getVehicle } from '../data/vehicles.js';
-import { listMaintenances } from '../data/maintenances.js';
-import { html, setHeader, formatAmount, formatDate, formatMileage } from '../ui.js';
+import { listMaintenances, setPaid } from '../data/maintenances.js';
+import { html, setHeader, formatAmount, formatDate, formatMileage, paidToggle } from '../ui.js';
 import { navigate } from '../router.js';
 import { homeUrl } from './shared.js';
+import { buildInvoice, shareInvoice } from '../pdf/invoice.js';
 
 export async function vehicleDetail(container, { id }) {
   const vehicleId = Number(id);
@@ -33,16 +34,47 @@ export async function vehicleDetail(container, { id }) {
 
     <ul class="list">
       ${items.length ? items.map((m) => html`
-        <li><a class="card" href="#/vehicule/${vehicleId}/entretien/${m.id}/modifier">
-          <div class="card-row">
-            <span class="card-title">${formatDate(m.date)}</span>
-            <span class="amount">${formatAmount(m.amountCents)}</span>
+        <li class="card maintenance">
+          <a class="maintenance-link" href="#/vehicule/${vehicleId}/entretien/${m.id}/modifier">
+            <div class="card-row">
+              <span class="card-title">${formatDate(m.date)}</span>
+              <span class="amount">${formatAmount(m.amountCents)}</span>
+            </div>
+            ${m.mileage != null ? html`<div class="card-sub">${formatMileage(m.mileage)}</div>` : ''}
+            <div class="desc">${m.description}</div>
+          </a>
+          <div class="maintenance-actions">
+            ${paidToggle(m)}
+            <button type="button" class="btn btn-small" data-invoice="${m.id}">Facture PDF</button>
           </div>
-          ${m.mileage != null ? html`<div class="card-sub">${formatMileage(m.mileage)}</div>` : ''}
-          <div class="desc">${m.description}</div>
-        </a></li>`) : html`<li class="empty">Aucun entretien enregistré.</li>`}
+        </li>`) : html`<li class="empty">Aucun entretien enregistré.</li>`}
     </ul>
 
     <a class="btn btn-primary fab" href="#/vehicule/${vehicleId}/entretien/nouveau">+ Entretien</a>
   `;
+
+  // Payé ? OUI / NON : enregistré immédiatement.
+  container.querySelectorAll('[data-paid-for]').forEach((group) => {
+    group.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-paid]');
+      if (!btn) return;
+      const paid = btn.dataset.paid === '1';
+      const m = items.find((x) => x.id === Number(group.dataset.paidFor));
+      if (Boolean(m.paid) === paid) return;
+      m.paid = paid;
+      group.querySelector('.paid-yes').classList.toggle('on', paid);
+      group.querySelector('.paid-no').classList.toggle('on', !paid);
+      group.querySelector('.paid-yes').setAttribute('aria-pressed', paid);
+      group.querySelector('.paid-no').setAttribute('aria-pressed', !paid);
+      await setPaid(m.id, paid);
+    });
+  });
+
+  // Facture : générée instantanément (sans attente) pour que le partage iPhone soit autorisé.
+  container.querySelectorAll('[data-invoice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = items.find((x) => x.id === Number(btn.dataset.invoice));
+      shareInvoice(buildInvoice(vehicle, m));
+    });
+  });
 }

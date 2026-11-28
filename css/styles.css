@@ -57,6 +57,19 @@ body {
   padding: 6px 0;
 }
 .topbar-back[hidden] { visibility: hidden; display: block; }
+.topbar-action {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+  margin: -4px -6px -4px 0;
+  color: #fff;
+  border-radius: 10px;
+}
+.topbar-action:active { background: rgba(255, 255, 255, .15); }
+.topbar-action[hidden] { visibility: hidden; display: flex; }
 
 /* ---------- Contenu ---------- */
 .content {
@@ -133,6 +146,38 @@ a.card:active { background: #e8edf3; }
 .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .actions .btn { flex: 1; }
 
+/* ---------- Carte d'entretien ---------- */
+.card.maintenance { padding: 0; }
+.maintenance-link { display: block; padding: 14px 16px 4px; color: inherit; text-decoration: none; border-radius: var(--radius) var(--radius) 0 0; }
+.maintenance-link:active { background: #e8edf3; }
+.maintenance-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 12px 12px 16px; }
+.maintenance-actions .btn-small { margin-left: auto; }
+
+/* Payé ? OUI / NON */
+.paid-toggle { display: flex; align-items: center; gap: 6px; }
+.paid-label { font-size: 15px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.paid-toggle button {
+  min-height: 38px;
+  min-width: 52px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  background: #e3e8ee;
+  color: #9aa4b1;
+  cursor: pointer;
+}
+.paid-toggle .paid-yes.on { background: #1e8e3e; color: #fff; }
+.paid-toggle .paid-no.on { background: var(--danger); color: #fff; }
+
+.badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+.badge-paid { background: #e3f4e8; color: #1e7a36; }
+.badge-unpaid { background: #fbe5e2; color: var(--danger); }
+.btn-small { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 10px; background: #e7eef6; color: var(--primary); }
+.btn-small:active { background: #d5e1ee; }
+
 /* ---------- Onglets ---------- */
 .tabs {
   display: flex;
@@ -156,6 +201,25 @@ a.card:active { background: #e8edf3; }
 .owner-group .section-title { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 18px; }
 .owner-group .section-title span:last-child { color: var(--muted); font-size: 15px; font-weight: 500; }
 .owner-group:first-child .section-title { margin-top: 4px; }
+
+/* ---------- Bilan ---------- */
+.tabs button.tab { border: none; background: none; font-family: inherit; cursor: pointer; }
+.tabs button.tab.active { background: var(--card); }
+.summary-total { text-align: center; padding: 20px 16px; }
+.summary-total .label { color: var(--muted); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.summary-total .value { font-size: 34px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+.period { padding: 0; overflow: hidden; }
+.period summary { list-style: none; padding: 14px 16px; cursor: pointer; }
+.period summary::-webkit-details-marker { display: none; }
+.period summary .card-title::before { content: '›'; display: inline-block; width: 16px; color: var(--muted); transition: transform .15s; }
+.period[open] summary .card-title::before { transform: rotate(90deg); }
+.period summary .card-sub { padding-left: 16px; }
+.period-items { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--border); }
+.period-items a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none; font-size: 16px; }
+.period-items a:active { background: #e8edf3; }
+.period-items .sub { color: var(--muted); font-size: 14px; }
+.period-items .item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.unpaid-total { color: var(--danger); font-weight: 600; font-size: 15px; margin-top: 6px; }
 
 /* ---------- Boutons ---------- */
 .btn {
