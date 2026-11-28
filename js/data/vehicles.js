@@ -67,3 +67,30 @@ export function filterVehicles(vehicles, query) {
     fold(v.model).includes(q) ||
     (qc && compact(v.plate).includes(qc)));
 }
+
+/** Clé de regroupement d'un propriétaire : "alexandre " et "Alexandre" sont la même personne. */
+const ownerKey = (owner) => fold(owner).replace(/\s+/g, ' ').trim();
+
+/**
+ * Regroupe les véhicules par propriétaire, par ordre alphabétique.
+ * @returns {{ owner: string, vehicles: Vehicle[] }[]}
+ */
+export function groupByOwner(vehicles) {
+  const groups = new Map();
+  for (const v of vehicles) {
+    const key = ownerKey(v.owner);
+    if (!groups.has(key)) groups.set(key, { owner: v.owner, vehicles: [] });
+    groups.get(key).vehicles.push(v);
+  }
+  return [...groups.values()]
+    .sort((a, b) => a.owner.localeCompare(b.owner, 'fr', { sensitivity: 'base' }))
+    .map((g) => ({
+      ...g,
+      vehicles: g.vehicles.sort((a, b) => a.model.localeCompare(b.model, 'fr', { sensitivity: 'base' })),
+    }));
+}
+
+/** Noms des propriétaires déjà enregistrés (pour la suggestion à la saisie). */
+export async function listOwnerNames() {
+  return groupByOwner(await listVehicles()).map((g) => g.owner);
+}

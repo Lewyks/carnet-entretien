@@ -3,13 +3,14 @@ import { getVehicle } from '../data/vehicles.js';
 import { listMaintenances } from '../data/maintenances.js';
 import { html, setHeader, formatAmount, formatDate, formatMileage } from '../ui.js';
 import { navigate } from '../router.js';
+import { homeUrl } from './shared.js';
 
 export async function vehicleDetail(container, { id }) {
   const vehicleId = Number(id);
   const vehicle = await getVehicle(vehicleId);
   if (!vehicle) return navigate('/', { replace: true });
 
-  setHeader({ title: vehicle.owner, back: '#/' });
+  setHeader({ title: vehicle.owner, back: homeUrl() });
   const items = await listMaintenances(vehicleId);
   const total = items.reduce((sum, m) => sum + (m.amountCents || 0), 0);
 

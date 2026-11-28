@@ -1,22 +1,26 @@
 // Formulaire d'ajout / modification d'un véhicule.
-import { getVehicle, saveVehicle, deleteVehicle } from '../data/vehicles.js';
+import { getVehicle, saveVehicle, deleteVehicle, listOwnerNames } from '../data/vehicles.js';
 import { formatPlate } from '../data/plates.js';
 import { html, setHeader, formValues, showErrors, confirmAction, toast } from '../ui.js';
 import { navigate } from '../router.js';
+import { homeUrl } from './shared.js';
 
 export async function vehicleForm(container, { id }) {
   const vehicleId = id ? Number(id) : null;
   const vehicle = vehicleId ? await getVehicle(vehicleId) : { owner: '', model: '', plate: '' };
   if (!vehicle) return navigate('/', { replace: true });
 
-  const backUrl = vehicleId ? `#/vehicule/${vehicleId}` : '#/';
+  const ownerNames = await listOwnerNames();
+  const backUrl = vehicleId ? `#/vehicule/${vehicleId}` : homeUrl();
   setHeader({ title: vehicleId ? 'Modifier le véhicule' : 'Nouveau véhicule', back: backUrl });
 
   container.innerHTML = html`
     <form class="form" novalidate>
       <div class="field">
         <label for="owner">Nom du propriétaire</label>
-        <input id="owner" name="owner" value="${vehicle.owner}" autocomplete="off" autocapitalize="words">
+        <input id="owner" name="owner" value="${vehicle.owner}" autocomplete="off" autocapitalize="words"
+          list="owner-names">
+        <datalist id="owner-names">${ownerNames.map((n) => html`<option value="${n}"></option>`)}</datalist>
       </div>
       <div class="field">
         <label for="model">Modèle du véhicule</label>
@@ -74,6 +78,6 @@ export async function vehicleForm(container, { id }) {
     if (!ok) return;
     await deleteVehicle(vehicleId);
     toast('Véhicule supprimé');
-    navigate('/', { replace: true });
+    navigate(homeUrl().slice(1), { replace: true });
   });
 }

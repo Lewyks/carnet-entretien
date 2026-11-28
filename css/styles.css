@@ -133,6 +133,30 @@ a.card:active { background: #e8edf3; }
 .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 .actions .btn { flex: 1; }
 
+/* ---------- Onglets ---------- */
+.tabs {
+  display: flex;
+  background: #e3e8ee;
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 14px;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 8px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.tab.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
+.owner-group .section-title { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 18px; }
+.owner-group .section-title span:last-child { color: var(--muted); font-size: 15px; font-weight: 500; }
+.owner-group:first-child .section-title { margin-top: 4px; }
+
 /* ---------- Boutons ---------- */
 .btn {
   display: inline-flex;
