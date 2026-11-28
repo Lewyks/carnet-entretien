@@ -1,5 +1,6 @@
 // Opérations sur les véhicules.
 import { STORES, tx, getAll, get, put } from './db.js';
+import { formatPlate } from './plates.js';
 
 /**
  * @typedef {Object} Vehicle
@@ -11,8 +12,9 @@ import { STORES, tx, getAll, get, put } from './db.js';
  * @property {number} updatedAt
  */
 
+/** Met la plaque au format officiel ; à défaut (ancienne saisie), simple mise en majuscules. */
 export function normalizePlate(plate) {
-  return plate.toUpperCase().replace(/\s+/g, ' ').trim();
+  return formatPlate(plate) ?? plate.toUpperCase().replace(/\s+/g, ' ').trim();
 }
 
 export async function listVehicles() {

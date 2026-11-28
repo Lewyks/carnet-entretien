@@ -1,5 +1,6 @@
 // Formulaire d'ajout / modification d'un véhicule.
 import { getVehicle, saveVehicle, deleteVehicle } from '../data/vehicles.js';
+import { formatPlate } from '../data/plates.js';
 import { html, setHeader, formValues, showErrors, confirmAction, toast } from '../ui.js';
 import { navigate } from '../router.js';
 
@@ -24,7 +25,9 @@ export async function vehicleForm(container, { id }) {
       <div class="field">
         <label for="plate">Plaque d'immatriculation</label>
         <input id="plate" name="plate" value="${vehicle.plate}" autocomplete="off"
-          autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ex. AB-123-CD">
+          autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14"
+          placeholder="ex. AB123CD ou 123ABC75">
+        <span class="hint">Formats : AB-123-CD ou 123 ABC 75. Espaces et tirets ajoutés automatiquement.</span>
       </div>
       <button type="submit" class="btn btn-primary btn-block">Enregistrer</button>
       <a class="btn btn-secondary btn-block" href="${backUrl}">Annuler</a>
@@ -35,14 +38,30 @@ export async function vehicleForm(container, { id }) {
   const form = container.querySelector('form');
   if (!vehicleId) form.elements.owner.focus();
 
+  // Plaque : majuscules pendant la saisie, mise en forme automatique en quittant le champ.
+  const plateInput = form.elements.plate;
+  plateInput.addEventListener('input', () => {
+    const { selectionStart, selectionEnd } = plateInput;
+    plateInput.value = plateInput.value.toUpperCase();
+    plateInput.setSelectionRange(selectionStart, selectionEnd);
+  });
+  plateInput.addEventListener('blur', () => {
+    const formatted = formatPlate(plateInput.value);
+    if (formatted) plateInput.value = formatted;
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const values = formValues(form);
     const errors = {};
     if (!values.owner.trim()) errors.owner = 'Indiquez le nom du propriétaire.';
     if (!values.model.trim()) errors.model = 'Indiquez le modèle.';
+    const plate = formatPlate(values.plate);
     if (!values.plate.trim()) errors.plate = 'Indiquez la plaque.';
+    else if (!plate) errors.plate = 'Plaque non reconnue. Exemples : AB-123-CD ou 123 ABC 75.';
     if (!showErrors(form, errors)) return;
+    values.plate = plate;
+    form.elements.plate.value = plate;
 
     const savedId = await saveVehicle({ id: vehicleId, ...values });
     toast(vehicleId ? 'Véhicule modifié' : 'Véhicule ajouté');
