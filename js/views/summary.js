@@ -55,7 +55,10 @@ export async function summary(container) {
         <div class="label">Total des entretiens</div>
         <div class="value">${formatAmount(total)}</div>
         <div class="card-sub">${plural(items.length, 'entretien')}</div>
-        ${unpaid ? html`<div class="unpaid-total">dont ${formatAmount(unpaid)} non payés</div>` : ''}
+        ${unpaid ? html`<div class="unpaid-total">
+          <span>dont ${formatAmount(unpaid)} non payés</span>
+          <a class="btn btn-danger btn-tiny" href="#/impayes">Voir</a>
+        </div>` : ''}
       </section>
 
       <nav class="tabs" aria-label="Regroupement" style="margin-top:16px">

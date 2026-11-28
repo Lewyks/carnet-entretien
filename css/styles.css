@@ -219,7 +219,11 @@ a.card:active { background: #e8edf3; }
 .period-items a:active { background: #e8edf3; }
 .period-items .sub { color: var(--muted); font-size: 14px; }
 .period-items .item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.unpaid-total { color: var(--danger); font-weight: 600; font-size: 15px; margin-top: 6px; }
+.unpaid-total { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--danger); font-weight: 600; font-size: 15px; margin-top: 8px; }
+.btn-tiny { min-height: 32px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+.owner-group .section-title span.owner-due { color: var(--danger); font-weight: 700; font-size: 17px; }
+.unpaid-item { padding: 0; }
+.unpaid-item .maintenance-link { padding-bottom: 6px; }
 
 /* ---------- Boutons ---------- */
 .btn {
@@ -307,4 +311,19 @@ a.card:active { background: #e8edf3; }
   font-size: 16px;
   z-index: 20;
   max-width: 90vw;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.toast[hidden] { display: none; }
+.toast-action {
+  border: none;
+  background: none;
+  color: #8ec5ff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 2px;
+  cursor: pointer;
 }

@@ -107,12 +107,29 @@ export function confirmAction(message, okLabel = 'Supprimer') {
 
 // ---------- Notification ----------
 let toastTimer;
-export function toast(message) {
+/**
+ * Affiche une notification en bas de l'écran.
+ * Avec `action` ({ label, onClick }), un bouton (ex. « Annuler ») est ajouté
+ * et la notification reste affichée plus longtemps.
+ */
+export function toast(message, { action = null, duration = action ? 6000 : 2200 } = {}) {
   const el = document.getElementById('toast');
   el.textContent = message;
+  if (action) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+      el.hidden = true;
+      clearTimeout(toastTimer);
+      action.onClick();
+    }, { once: true });
+    el.append(btn);
+  }
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { el.hidden = true; }, duration);
 }
 
 /** Lit les champs d'un formulaire sous forme d'objet { name: valeur }. */
