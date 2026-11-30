@@ -193,6 +193,26 @@ a.card:active { background: #e8edf3; }
 .btn-small { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 10px; background: #e7eef6; color: var(--primary); }
 .btn-small:active { background: #d5e1ee; }
 
+/* ---------- Détails du véhicule ---------- */
+.details-card { padding: 4px 6px; }
+.details-input {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+  padding: 8px 10px;
+  min-height: 0;
+  field-sizing: content; /* navigateurs récents : taille selon le contenu */
+}
+.details-input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-radius: 8px; }
+.details-status { color: #1e7a36; font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 600; }
+
 /* ---------- Onglets ---------- */
 .tabs {
   display: flex;

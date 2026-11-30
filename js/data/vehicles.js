@@ -8,6 +8,7 @@ import { formatPlate, compactPlate } from './plates.js';
  * @property {string} owner   Nom du propriétaire
  * @property {string} model   Modèle du véhicule
  * @property {string} plate   Plaque d'immatriculation
+ * @property {string} [details] Détails libres sur le véhicule
  * @property {number} createdAt
  * @property {number} updatedAt
  */
@@ -60,6 +61,15 @@ export async function saveVehicle({ id, owner, model, plate }) {
   };
   if (id) vehicle.id = id;
   return put(STORES.vehicles, vehicle);
+}
+
+/** Enregistre le texte libre « Détails » d'un véhicule. */
+export async function setVehicleDetails(id, details) {
+  const vehicle = await getVehicle(id);
+  if (!vehicle) return;
+  vehicle.details = details;
+  vehicle.updatedAt = Date.now();
+  await put(STORES.vehicles, vehicle);
 }
 
 /** Supprime un véhicule ET tous ses entretiens, en une seule transaction. */

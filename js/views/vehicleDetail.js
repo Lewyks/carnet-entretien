@@ -1,5 +1,5 @@
 // Fiche d'un véhicule : infos + historique des entretiens.
-import { getVehicle } from '../data/vehicles.js';
+import { getVehicle, setVehicleDetails } from '../data/vehicles.js';
 import { listMaintenances, setPaid } from '../data/maintenances.js';
 import { html, setHeader, formatAmount, formatDate, formatMileage, paidToggle } from '../ui.js';
 import { navigate } from '../router.js';
@@ -25,6 +25,12 @@ export async function vehicleDetail(container, { id }) {
       <div class="actions">
         <a class="btn btn-secondary" href="#/vehicule/${vehicleId}/modifier">Modifier le véhicule</a>
       </div>
+    </section>
+
+    <h2 class="section-title"><span>Détails :</span><span class="details-status" id="details-status"></span></h2>
+    <section class="card details-card">
+      <textarea id="details" class="details-input" rows="1" placeholder="Ajouter des informations sur ce véhicule…"
+        aria-label="Détails du véhicule">${vehicle.details || ''}</textarea>
     </section>
 
     <h2 class="section-title">
@@ -53,6 +59,33 @@ export async function vehicleDetail(container, { id }) {
     <a class="btn btn-primary fab" href="#/vehicule/${vehicleId}/entretien/nouveau">+ Entretien</a>
   `;
 
+  // Détails : la case grandit avec le texte, enregistrement automatique.
+  const detailsEl = container.querySelector('#details');
+  const statusEl = container.querySelector('#details-status');
+  const autoGrow = () => {
+    detailsEl.style.height = 'auto';
+    detailsEl.style.height = `${detailsEl.scrollHeight}px`;
+  };
+  let saveTimer = null;
+  let lastSaved = vehicle.details || '';
+  const saveDetails = async () => {
+    clearTimeout(saveTimer);
+    const text = detailsEl.value;
+    if (text === lastSaved) return;
+    lastSaved = text;
+    await setVehicleDetails(vehicleId, text);
+    statusEl.textContent = 'Enregistré ✓';
+    setTimeout(() => { statusEl.textContent = ''; }, 1500);
+  };
+  autoGrow();
+  requestAnimationFrame(autoGrow); // après la mise en page (polices chargées)
+  detailsEl.addEventListener('input', () => {
+    autoGrow();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDetails, 800);
+  });
+  detailsEl.addEventListener('blur', saveDetails);
+
   // Payé ? OUI / NON : enregistré immédiatement.
   container.querySelectorAll('[data-paid-for]').forEach((group) => {
     group.addEventListener('click', async (e) => {
@@ -77,4 +110,7 @@ export async function vehicleDetail(container, { id }) {
       shareInvoice(buildInvoice(vehicle, m));
     });
   });
+
+  // En quittant la page : enregistrer ce qui n'a pas encore été sauvegardé.
+  return () => { saveDetails(); };
 }
