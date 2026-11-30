@@ -1,6 +1,6 @@
 // Opérations sur les véhicules.
 import { STORES, tx, getAll, get, put } from './db.js';
-import { formatPlate } from './plates.js';
+import { formatPlate, compactPlate } from './plates.js';
 
 /**
  * @typedef {Object} Vehicle
@@ -24,6 +24,23 @@ export async function listVehicles() {
     a.model.localeCompare(b.model, 'fr', { sensitivity: 'base' }));
 }
 
+/** Véhicule (autre que `excludeId`) ayant déjà cette plaque, ou null. Espaces et tirets ignorés. */
+export async function findVehicleByPlate(plate, excludeId = null) {
+  const key = compactPlate(plate);
+  const all = await getAll(STORES.vehicles);
+  return all.find((v) => v.id !== excludeId && compactPlate(v.plate) === key) || null;
+}
+
+/**
+ * Nom d'un propriétaire déjà enregistré correspondant à `owner`
+ * (sans tenir compte des majuscules, accents et espaces), ou null s'il est nouveau.
+ */
+export async function findExistingOwner(owner, excludeId = null) {
+  const key = ownerKey(owner);
+  const all = await getAll(STORES.vehicles);
+  return all.find((v) => v.id !== excludeId && ownerKey(v.owner) === key)?.owner ?? null;
+}
+
 export function getVehicle(id) {
   return get(STORES.vehicles, id);
 }
@@ -32,9 +49,11 @@ export function getVehicle(id) {
 export async function saveVehicle({ id, owner, model, plate }) {
   const now = Date.now();
   const existing = id ? await getVehicle(id) : null;
+  // Propriétaire déjà connu : on reprend exactement son nom pour ne pas créer de doublon.
+  const ownerName = (await findExistingOwner(owner, id)) ?? owner.trim().replace(/\s+/g, ' ');
   const vehicle = {
     ...(existing || { createdAt: now }),
-    owner: owner.trim(),
+    owner: ownerName,
     model: model.trim(),
     plate: normalizePlate(plate),
     updatedAt: now,

@@ -293,6 +293,9 @@ a.card:active { background: #e8edf3; }
 .field.invalid input,
 .field.invalid textarea { border-color: var(--danger); }
 .error { color: var(--danger); font-size: 15px; }
+.duplicate { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fbe5e2; border-radius: 10px; padding: 10px 12px; color: var(--text); line-height: 1.5; }
+.duplicate .plate { font-size: 13px; padding: 0 6px; }
 
 /* ---------- Boîte de dialogue ---------- */
 .dialog {

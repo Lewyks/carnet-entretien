@@ -1,5 +1,7 @@
 // Formulaire d'ajout / modification d'un véhicule.
-import { getVehicle, saveVehicle, deleteVehicle, listOwnerNames } from '../data/vehicles.js';
+import {
+  getVehicle, saveVehicle, deleteVehicle, listOwnerNames, findVehicleByPlate, findExistingOwner,
+} from '../data/vehicles.js';
 import { formatPlate } from '../data/plates.js';
 import { html, setHeader, formValues, showErrors, confirmAction, toast } from '../ui.js';
 import { navigate } from '../router.js';
@@ -63,12 +65,26 @@ export async function vehicleForm(container, { id }) {
     const plate = formatPlate(values.plate);
     if (!values.plate.trim()) errors.plate = 'Indiquez la plaque.';
     else if (!plate) errors.plate = 'Plaque non reconnue. Exemples : AB-123-CD ou 123 ABC 75.';
+    else {
+      // Plaque déjà enregistrée sur un autre véhicule : création bloquée.
+      const twin = await findVehicleByPlate(plate, vehicleId);
+      if (twin) {
+        errors.plate = html`
+          <span class="duplicate">
+            <span>Cette plaque est déjà enregistrée :<br>
+              <strong>${twin.owner}</strong> · ${twin.model} · <span class="plate">${twin.plate}</span></span>
+            <a class="btn btn-danger btn-tiny" href="#/vehicule/${twin.id}">Voir</a>
+          </span>`;
+      }
+    }
     if (!showErrors(form, errors)) return;
     values.plate = plate;
     form.elements.plate.value = plate;
 
+    const existingOwner = await findExistingOwner(values.owner, vehicleId);
     const savedId = await saveVehicle({ id: vehicleId, ...values });
-    toast(vehicleId ? 'Véhicule modifié' : 'Véhicule ajouté');
+    if (!vehicleId && existingOwner) toast(`Véhicule ajouté au propriétaire ${existingOwner}`);
+    else toast(vehicleId ? 'Véhicule modifié' : 'Véhicule ajouté');
     navigate(`/vehicule/${savedId}`, { replace: true });
   });
 

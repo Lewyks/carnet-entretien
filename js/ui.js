@@ -172,7 +172,8 @@ export function showErrors(form, errors) {
     const field = input?.closest('.field');
     if (!field) return;
     field.classList.add('invalid');
-    field.insertAdjacentHTML('beforeend', `<span class="error">${esc(msg)}</span>`);
+    // Texte simple échappé, ou gabarit html`` (déjà sûr) pour un message avec lien.
+    field.insertAdjacentHTML('beforeend', `<span class="error">${typeof msg === 'string' ? esc(msg) : msg}</span>`);
   });
   const first = Object.keys(errors)[0];
   if (first) form.elements[first]?.focus();
