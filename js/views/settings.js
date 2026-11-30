@@ -17,6 +17,9 @@ export async function settings(container) {
     // Fichier préparé à l'avance : le partage iPhone doit démarrer immédiatement après le toucher.
     const backupFile = await exportBackup();
     const last = lastExportDate();
+    // Version installée = nom du cache hors ligne (ex. « carnet-entretien-v12 »).
+    const cacheNames = 'caches' in window ? await caches.keys() : [];
+    const version = cacheNames.find((k) => k.startsWith('carnet-entretien-'))?.replace('carnet-entretien-', '') || '—';
 
     container.innerHTML = html`
       <h2 class="section-title"><span>Sauvegarde</span></h2>
@@ -45,6 +48,8 @@ export async function settings(container) {
         <button type="button" class="btn btn-secondary btn-block" id="import">Importer une sauvegarde</button>
         <input type="file" id="import-file" accept=".json,application/json" hidden>
       </section>
+
+      <p class="app-version">Version de l'app : ${version}</p>
     `;
 
     container.querySelector('#export').addEventListener('click', async () => {

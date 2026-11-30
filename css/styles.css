@@ -252,6 +252,7 @@ a.card:active { background: #e8edf3; }
 .settings-text { margin: 0 0 10px; font-size: 16px; }
 .card .btn-block { margin-top: 12px; }
 .settings-hint { font-size: 14px; margin-top: 10px; }
+.app-version { text-align: center; color: var(--muted); font-size: 14px; margin-top: 24px; }
 
 /* ---------- Boutons ---------- */
 .btn {

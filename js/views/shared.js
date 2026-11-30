@@ -30,14 +30,15 @@ export const searchBox = (query) => html`
     placeholder="Rechercher (nom, modèle, plaque)" autocomplete="off" autocorrect="off"
     aria-label="Rechercher un véhicule">`;
 
-/** Carte d'un véhicule. `showOwner` = false quand le nom est déjà affiché au-dessus. */
+/** Carte d'un véhicule : modèle en titre, propriétaire en dessous
+ *  (`showOwner` = false quand le nom est déjà affiché au-dessus, onglet Propriétaires). */
 export const vehicleCard = (v, { showOwner = true } = {}) => html`
   <li><a class="card" href="#/vehicule/${v.id}">
     <div class="card-row">
-      <span class="card-title">${showOwner ? v.owner : v.model}</span>
+      <span class="card-title">${v.model}</span>
       <span class="plate">${v.plate}</span>
     </div>
-    ${showOwner ? html`<div class="card-sub">${v.model}</div>` : ''}
+    ${showOwner ? html`<div class="card-sub">${v.owner}</div>` : ''}
   </a></li>`;
 
 export const addVehicleButton = () => html`<a class="btn btn-primary fab" href="#/vehicule/nouveau">+ Véhicule</a>`;

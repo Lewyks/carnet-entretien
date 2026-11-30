@@ -7,7 +7,9 @@ import {
 
 export async function vehicleList(container) {
   setHeader({ title: 'Véhicules' });
-  const vehicles = await listVehicles();
+  // Onglet consacré aux véhicules : tri par modèle, puis par plaque.
+  const vehicles = (await listVehicles()).sort((a, b) =>
+    a.model.localeCompare(b.model, 'fr', { sensitivity: 'base' }) || a.plate.localeCompare(b.plate));
   const query = getSearch();
 
   container.innerHTML = html`
