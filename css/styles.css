@@ -14,7 +14,13 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  /* iPhone (app sur l'écran d'accueil) : la zone de la barre d'état et le rebond
+     en haut prennent la couleur de la barre bleue, le bas reste gris clair. */
+  background: linear-gradient(var(--primary) 50%, var(--bg) 50%) fixed;
+  background-color: var(--primary);
+}
 
 body {
   margin: 0;
@@ -25,6 +31,19 @@ body {
   background: var(--bg);
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Bande bleue fixe derrière la barre d'état (heure, batterie) de l'iPhone. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--primary);
+  z-index: 30;
+  pointer-events: none;
 }
 
 /* ---------- Barre du haut ---------- */

@@ -30,6 +30,15 @@ checkBackupReminder();
 
 // Service worker : permet le fonctionnement hors ligne.
 if ('serviceWorker' in navigator) {
+  // Nouvelle version installée : on recharge une fois pour l'afficher tout de suite
+  // (sinon il fallait fermer et rouvrir l'app). Pas de rechargement au tout premier lancement.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker :', err));
   });
