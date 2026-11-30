@@ -46,7 +46,10 @@ body {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 8px;
-  padding: calc(var(--safe-top) + 10px) 12px 10px;
+  /* iPhone : iOS floute légèrement le haut de l'écran sous la barre d'état.
+     On descend le contenu de la barre pour qu'il reste net. */
+  /* = barre d'état + 26 px sur iPhone 18 Pro Max (testé) ; 10 px sur ordinateur. */
+  padding: calc(10px + var(--safe-top) * 1.26) 12px 10px;
   background: var(--primary);
   color: #fff;
 }
