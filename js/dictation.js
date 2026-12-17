@@ -18,7 +18,23 @@ const ERRORS = {
   'no-speech': "Je n'ai rien entendu. Touchez le micro et parlez.",
 };
 
-let active = null; // une seule dictée à la fois
+// Un seul moteur de dictée pour toute l'app, réutilisé d'une dictée à l'autre :
+// sur iPhone, recréer un moteur à chaque fois peut empêcher les dictées suivantes de fonctionner.
+let recognizer = null;
+function getRecognizer() {
+  if (!recognizer) {
+    recognizer = new Recognition();
+    recognizer.lang = 'fr-FR';
+    recognizer.continuous = true;
+    recognizer.interimResults = true;
+  }
+  return recognizer;
+}
+
+// Champ qui utilise le moteur en ce moment : fonction qui le « libère » (bouton remis au bleu).
+let releaseActive = null;
+
+const safely = (fn) => { try { fn(); } catch { /* moteur déjà arrêté */ } };
 
 /**
  * Ajoute un bouton micro dans le coin droit de `textarea`.
@@ -38,11 +54,12 @@ export function addDictation(textarea) {
   btn.className = 'mic-btn';
   wrap.append(btn);
 
-  let rec = null;
+  let listening = false;
+  let session = 0; // numéro de la dictée en cours : ignore les événements d'une dictée précédente
   let base = '';
-  let cancelled = false; // arrêt voulu (changement de page) : pas de message d'erreur
 
   const setUi = (on) => {
+    listening = on;
     btn.classList.toggle('listening', on);
     btn.innerHTML = on ? STOP_ICON : MIC_ICON;
     btn.setAttribute('aria-label', on ? 'Arrêter la dictée' : 'Dicter du texte');
@@ -60,58 +77,83 @@ export function addDictation(textarea) {
     textarea.dispatchEvent(new Event('input', { bubbles: true })); // agrandit la case + enregistre
   };
 
-  let finishCurrent = () => {};
+  // Ce champ n'utilise plus le moteur.
+  const release = () => {
+    session++;
+    if (releaseActive === release) releaseActive = null;
+    setUi(false);
+  };
+
   const stop = () => {
-    if (!rec) return;
-    rec.stop();
-    // Sécurité : si iOS ne confirme pas l'arrêt, remettre le bouton à l'état normal.
-    setTimeout(finishCurrent, 1500);
+    const r = getRecognizer();
+    const id = session;
+    safely(() => r.stop()); // laisse iOS terminer la phrase en cours
+    // Sécurité : si iOS ne confirme pas l'arrêt, on coupe complètement le moteur
+    // (sinon le micro reste occupé et la dictée suivante ne démarre pas).
+    setTimeout(() => {
+      if (session !== id) return;
+      release();
+      safely(() => r.abort());
+    }, 1500);
   };
 
   const start = () => {
-    if (active) active();
+    if (releaseActive) releaseActive(); // une seule dictée à la fois
     // Fermer le clavier s'il est ouvert : la dictée écrit seule dans la case.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     base = textarea.value;
-    cancelled = false;
-    rec = new Recognition();
-    rec.lang = 'fr-FR';
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onresult = (e) => {
+    const id = ++session;
+    const r = getRecognizer();
+    let retrying = false;
+
+    r.onresult = (e) => {
+      if (session !== id) return;
       // Tout le texte de cette dictée (définitif + en cours), réécrit à chaque fois.
-      write(Array.from(e.results, (r) => r[0].transcript).join(' '));
+      write(Array.from(e.results, (x) => x[0].transcript).join(' '));
     };
-    // Fin de la dictée (iOS ne signale pas toujours « end » après une erreur).
-    const current = rec;
-    const finish = () => {
-      if (rec !== current) return;
-      rec = null;
-      if (active === stop) active = null;
-      setUi(false);
-    };
-    finishCurrent = finish;
-    rec.onerror = (e) => {
-      finish();
-      if (e.error === 'aborted' && cancelled) return;
+    r.onerror = (e) => {
+      if (session !== id || retrying) return;
+      release();
+      if (e.error !== 'no-speech') recognizer = null; // moteur neuf au prochain essai
       // « aborted » sans action de l'utilisateur : le moteur de dictée n'a pas pu démarrer.
       const msg = e.error === 'aborted' ? "La dictée n'a pas pu démarrer sur cet appareil." : ERRORS[e.error];
-      toast(msg || 'La dictée a été interrompue.', { duration: 4000 });
+      toast(msg || `La dictée a été interrompue (${e.error}).`, { duration: 4000 });
     };
-    rec.onend = finish;
+    r.onend = () => {
+      if (session !== id || retrying) return;
+      release();
+    };
+
+    releaseActive = release;
+    setUi(true);
     try {
-      rec.start();
-      active = stop;
-      setUi(true);
+      r.start();
     } catch {
-      rec = null;
-      toast('La dictée ne peut pas démarrer pour le moment.');
+      // La dictée précédente n'est pas encore totalement arrêtée : on la coupe et on réessaie.
+      retrying = true;
+      safely(() => r.abort());
+      setTimeout(() => {
+        retrying = false;
+        if (session !== id) return;
+        try {
+          r.start();
+        } catch {
+          release();
+          recognizer = null; // moteur neuf au prochain essai
+          toast('La dictée ne peut pas démarrer pour le moment. Réessayez.');
+        }
+      }, 500);
     }
   };
 
   // pointerdown + preventDefault : le toucher ne donne pas le focus à la case (pas de clavier).
   btn.addEventListener('pointerdown', (e) => e.preventDefault());
-  btn.addEventListener('click', () => (rec ? stop() : start()));
+  btn.addEventListener('click', () => (listening ? stop() : start()));
 
-  return () => { if (rec) { cancelled = true; rec.abort(); } };
+  // En quittant la page : couper la dictée de ce champ, sans message.
+  return () => {
+    if (!listening) return;
+    release();
+    safely(() => getRecognizer().abort());
+  };
 }
