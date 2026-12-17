@@ -5,6 +5,7 @@ import { html, setHeader, formatAmount, formatDate, formatMileage, paidToggle } 
 import { navigate } from '../router.js';
 import { homeUrl } from './shared.js';
 import { buildInvoice, shareInvoice } from '../pdf/invoice.js';
+import { addDictation } from '../dictation.js';
 
 export async function vehicleDetail(container, { id }) {
   const vehicleId = Number(id);
@@ -85,6 +86,7 @@ export async function vehicleDetail(container, { id }) {
     saveTimer = setTimeout(saveDetails, 800);
   });
   detailsEl.addEventListener('blur', saveDetails);
+  const stopDictation = addDictation(detailsEl);
 
   // Payé ? OUI / NON : enregistré immédiatement.
   container.querySelectorAll('[data-paid-for]').forEach((group) => {
@@ -112,5 +114,5 @@ export async function vehicleDetail(container, { id }) {
   });
 
   // En quittant la page : enregistrer ce qui n'a pas encore été sauvegardé.
-  return () => { saveDetails(); };
+  return () => { stopDictation(); saveDetails(); };
 }

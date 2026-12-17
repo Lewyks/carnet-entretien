@@ -6,6 +6,7 @@ import {
   todayISO, parseAmount, amountToInput, formatDate, parseMileage, formatMileage,
 } from '../ui.js';
 import { navigate } from '../router.js';
+import { addDictation } from '../dictation.js';
 
 export async function maintenanceForm(container, { id, mid }) {
   const vehicleId = Number(id);
@@ -53,6 +54,7 @@ export async function maintenanceForm(container, { id, mid }) {
   `;
 
   const form = container.querySelector('form');
+  const stopDictation = addDictation(form.querySelector('#description'));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -81,4 +83,6 @@ export async function maintenanceForm(container, { id, mid }) {
     toast('Entretien supprimé');
     navigate(`/vehicule/${vehicleId}`, { replace: true });
   });
+
+  return stopDictation; // en quittant la page : couper le micro
 }

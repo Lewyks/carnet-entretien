@@ -213,6 +213,36 @@ a.card:active { background: #e8edf3; }
 .details-input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-radius: 8px; }
 .details-status { color: #1e7a36; font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 600; }
 
+/* ---------- Dictée vocale (bouton micro) ---------- */
+.dictation-wrap { position: relative; }
+textarea.has-mic { padding-right: 52px; }
+.details-input.has-mic { min-height: 48px; }
+.mic-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #e7eef6;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mic-btn svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mic-btn:active { background: #d5e1ee; }
+.mic-btn.listening { background: var(--danger); color: #fff; animation: mic-pulse 1.2s ease-out infinite; }
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(192, 57, 43, .55); }
+  100% { box-shadow: 0 0 0 14px rgba(192, 57, 43, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .mic-btn.listening { animation: none; } }
+
 /* ---------- Onglets ---------- */
 .tabs {
   display: flex;
@@ -362,7 +392,9 @@ a.card:active { background: #e8edf3; }
   display: flex;
   align-items: center;
   gap: 14px;
-  white-space: nowrap;
+  width: max-content;
+  text-align: center;
+  line-height: 1.35;
 }
 .toast[hidden] { display: none; }
 .toast-action {
